@@ -1,0 +1,30 @@
+name: materialize-ificantfixit-images
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'site-images.tgz.b64'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and commit images
+        run: |
+          set -euo pipefail
+          test -f site-images.tgz.b64
+          base64 -d site-images.tgz.b64 > /tmp/site-images.tgz
+          tar -xzf /tmp/site-images.tgz
+          rm -f site-images.tgz.b64 .github/workflows/materialize-ificantfixit-images.yml
+          git add assets/designs/if-i-cant-fix-it.png assets/designs/if-i-cant-fix-it.webp assets/shirts/if-i-cant-fix-it.jpg
+          git add -A site-images.tgz.b64 .github/workflows/materialize-ificantfixit-images.yml || true
+          git config user.name "pblackburnjr"
+          git config user.email "76227929+pblackburnjr@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "Add If I Can't Fix It Option 1 design tiles and Dad model shirt photo"
+          git push
