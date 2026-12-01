@@ -1,6 +1,8 @@
 name: materialize-shirts-images
 on:
-  workflow_dispatch:
+  push:
+    paths:
+      - UNPACK-SHIRTS-IMAGES
 permissions:
   contents: write
 jobs:
@@ -17,7 +19,7 @@ jobs:
           cat shirts-images.tgz.b64.* | base64 -d > /tmp/shirts-images.tgz
           mkdir -p assets/shirts
           tar -xzf /tmp/shirts-images.tgz -C assets/shirts
-          rm -f shirts-images.tgz.b64.* .github/workflows/materialize-shirts-images.yml
+          rm -f shirts-images.tgz.b64.* .github/workflows/materialize-shirts-images.yml UNPACK-SHIRTS-IMAGES
           git add assets/shirts/*.jpg
           git add -A shirts-images.tgz.b64.* .github/workflows/materialize-shirts-images.yml || true
           git config user.name "pblackburnjr"
